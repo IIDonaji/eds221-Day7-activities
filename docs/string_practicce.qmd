@@ -16,10 +16,13 @@ alarm_report <- data.frame(
                        "8:24am -- Elevator North out of service",
                        "12:41am -- Fire alarm, UCSB fire responded and cleared",
                        "9:58pm -- Campus point emergency siren, UCPD responded")
-) %>% 
+) 
   
-  mutate(building = str_replace(building, pattern = "Engr", replacement = "Engineering")) %>% 
-  separate(col = building, into = c("building","wing"), sep = "-")
+  alarm_report_tidy <- alarm_report %>% 
+    mutate(building = str_replace(building, pattern = "Engr", replacement = "Engineering")) %>% 
+  separate(col = building, into = c("building","wing"), sep = "-") %>% filter(str_detect(alarm_message, pattern = "responded"))%>% 
+    separate(col = alarm_message, into = c("time", "message"), sep = "--") %>% 
+    mutate(date = ymd(date))
   
   
   
