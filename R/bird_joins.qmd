@@ -1,0 +1,71 @@
+---
+title: "Day 7 Task & Activities"
+format: html
+
+editor: visual
+---
+
+```{r}
+library(tidyverse)
+library(here)
+library(janitor)
+library(lubridate)
+```
+
+```{r}
+bird_observations <- read_csv(here("data", "52_pp52_birds_1.csv"))
+
+sites <- read_csv(here("data", "52_pp52_sites_1.csv"))
+
+surveys <- read_csv(here("data", "52_pp52_surveys_1.csv"))
+
+taxalist <- read_csv(here("data", "52_pp52_taxalist_1.csv"))
+
+```
+A subset that only contains id.. and site
+```{r}
+bird_subset <- bird_observations %>% 
+  filter(species_id %in% c("BHCO", "RWBL"), 
+                        site_id %in% c("LI-W","NU-C")) 
+
+#Left join practice
+bird_left <- bird_subset %>%
+  left_join(sites, by = "site_id") %>% 
+  left_join(taxalist, by = "species_id")
+
+# full join practice
+bird_full <- bird_subset %>% 
+  full_join(sites, by = "site_id")
+          
+```
+
+Task 2
+```{r}
+bird_observations %>% 
+  rename("bird_obs_notes" = notes)
+
+birds_df <- bird_observations %>% 
+  full_join(taxalist, by = "species_id") %>% 
+  full_join(sites, by = "site_id") %>% 
+  full_join(surveys, by = "survey_id") %>% 
+  select(c(survey_date, common_name, park_name, bird_count)) %>% 
+
+# lubridate month()
+
+#birds %>% 
+  mutate(survey_month = month(survey_date)) %>% 
+  mutate(survey_month = as.factor(survey_month)) %>% 
+
+# relocate()
+relocate(survey_month, .after = survey_date)
+
+# total number of birds observed by park
+birds_park <- birds_df %>% 
+  group_by(park_name, survey_month) %>% 
+summarise(total_birds_obsv = sum(bird_count, na.rm = TRUE)) %>% 
+  filter(park_name %in% c("Lindo", "Orme", "Palomino", "Sonrisa"))
+
+
+```
+```
+
